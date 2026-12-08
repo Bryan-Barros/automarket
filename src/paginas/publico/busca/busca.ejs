@@ -1,0 +1,141 @@
+<%- include('compartilhado/views/topo') %>
+
+<section class="container pagina-busca">
+  <aside class="filtros">
+    <form action="/busca" method="get" id="form-filtros">
+      <input type="hidden" name="q" value="<%= filtros.q %>">
+      <input type="hidden" name="ordem" value="<%= filtros.ordem %>">
+      <div class="filtros-topo">
+        <h2>Filtros</h2>
+        <% if (ativos) { %><a href="/busca<%= filtros.q ? '?q=' + encodeURIComponent(filtros.q) : '' %>">Limpar</a><% } %>
+      </div>
+
+      <fieldset>
+        <legend>Tipo</legend>
+        <div class="abas-tipo abas-pequenas">
+          <label><input type="radio" name="tipo" value="" <%= !filtros.tipo ? 'checked' : '' %>><span>Todos</span></label>
+          <label><input type="radio" name="tipo" value="carro" <%= filtros.tipo === 'carro' ? 'checked' : '' %>><span>Carros</span></label>
+          <label><input type="radio" name="tipo" value="moto" <%= filtros.tipo === 'moto' ? 'checked' : '' %>><span>Motos</span></label>
+        </div>
+      </fieldset>
+
+      <label>Categoria
+        <select name="categoria">
+          <option value="">Todas</option>
+          <% categorias.forEach((pai) => { %>
+            <option value="<%= pai.id %>" <%= filtros.categoria === pai.id ? 'selected' : '' %>><%= pai.nome %> (todas)</option>
+            <% pai.filhas.forEach((f) => { %>
+              <option value="<%= f.id %>" <%= filtros.categoria === f.id ? 'selected' : '' %>>&nbsp;&nbsp;<%= f.nome %></option>
+            <% }) %>
+          <% }) %>
+        </select>
+      </label>
+
+      <label>Marca
+        <select name="marca">
+          <option value="">Todas</option>
+          <% marcas.forEach((m) => { %>
+            <option value="<%= m.marca %>" <%= filtros.marca === m.marca ? 'selected' : '' %>><%= m.marca %> (<%= m.total %>)</option>
+          <% }) %>
+        </select>
+      </label>
+
+      <fieldset>
+        <legend>Preço (R$)</legend>
+        <div class="grade-2">
+          <input type="number" name="preco_min" placeholder="Mín." value="<%= filtros.preco_min %>" min="0">
+          <input type="number" name="preco_max" placeholder="Máx." value="<%= filtros.preco_max %>" min="0">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Ano do modelo</legend>
+        <div class="grade-2">
+          <input type="number" name="ano_min" placeholder="De" value="<%= filtros.ano_min %>" min="1950" max="2030">
+          <input type="number" name="ano_max" placeholder="Até" value="<%= filtros.ano_max %>" min="1950" max="2030">
+        </div>
+      </fieldset>
+
+      <label>Quilometragem até
+        <input type="number" name="km_max" placeholder="Ex.: 50000" value="<%= filtros.km_max %>" min="0">
+      </label>
+
+      <div class="grade-2">
+        <label>Câmbio
+          <select name="cambio">
+            <option value="">Todos</option>
+            <% cambios.forEach((c) => { %><option <%= filtros.cambio === c ? 'selected' : '' %>><%= c %></option><% }) %>
+          </select>
+        </label>
+        <label>Combustível
+          <select name="combustivel">
+            <option value="">Todos</option>
+            <% combustiveis.forEach((c) => { %><option <%= filtros.combustivel === c ? 'selected' : '' %>><%= c %></option><% }) %>
+          </select>
+        </label>
+      </div>
+
+      <label>Estado
+        <select name="uf">
+          <option value="">Todos</option>
+          <% ufs.forEach((uf) => { %><option <%= filtros.uf === uf ? 'selected' : '' %>><%= uf %></option><% }) %>
+        </select>
+      </label>
+
+      <fieldset class="checks">
+        <label class="checkbox"><input type="checkbox" name="laudo" value="1" <%= filtros.laudo ? 'checked' : '' %>><span>Laudo cautelar aprovado</span></label>
+        <label class="checkbox"><input type="checkbox" name="unico_dono" value="1" <%= filtros.unico_dono ? 'checked' : '' %>><span>Único dono</span></label>
+        <label class="checkbox"><input type="checkbox" name="negociavel" value="1" <%= filtros.negociavel ? 'checked' : '' %>><span>Aceita proposta</span></label>
+      </fieldset>
+
+      <button type="submit" class="botao botao-destaque botao-largo">Aplicar filtros</button>
+    </form>
+  </aside>
+
+  <div class="resultados">
+    <div class="resultados-topo">
+      <div>
+        <h1><%= filtros.q ? `Resultados para "${filtros.q}"` : 'Veículos à venda' %></h1>
+        <p class="texto-suave"><%= total %> <%= total === 1 ? 'anúncio encontrado' : 'anúncios encontrados' %></p>
+      </div>
+      <form action="/busca" method="get" class="ordenacao">
+        <% Object.entries(filtros).forEach(([chave, valor]) => { if (chave !== 'ordem' && valor !== '') { %>
+          <input type="hidden" name="<%= chave %>" value="<%= valor %>">
+        <% } }) %>
+        <label>Ordenar por
+          <select name="ordem" data-enviar-ao-mudar>
+            <option value="recentes" <%= filtros.ordem === 'recentes' ? 'selected' : '' %>>Mais recentes</option>
+            <option value="menor_preco" <%= filtros.ordem === 'menor_preco' ? 'selected' : '' %>>Menor preço</option>
+            <option value="maior_preco" <%= filtros.ordem === 'maior_preco' ? 'selected' : '' %>>Maior preço</option>
+            <option value="menor_km" <%= filtros.ordem === 'menor_km' ? 'selected' : '' %>>Menor quilometragem</option>
+            <option value="mais_novo" <%= filtros.ordem === 'mais_novo' ? 'selected' : '' %>>Ano mais novo</option>
+          </select>
+        </label>
+      </form>
+    </div>
+
+    <% if (anuncios.length) { %>
+      <div class="grade-cards grade-cards-3">
+        <% anuncios.forEach((anuncio) => { %><%- include('compartilhado/views/card', { anuncio }) %><% }) %>
+      </div>
+
+      <% if (totalPaginas > 1) { %>
+        <nav class="paginacao">
+          <% if (pagina > 1) { %><a href="<%= h.urlComFiltros(filtros, { pagina: pagina - 1 }) %>">← Anterior</a><% } %>
+          <% for (let p = 1; p <= totalPaginas; p++) { %>
+            <a href="<%= h.urlComFiltros(filtros, { pagina: p }) %>" class="<%= p === pagina ? 'atual' : '' %>"><%= p %></a>
+          <% } %>
+          <% if (pagina < totalPaginas) { %><a href="<%= h.urlComFiltros(filtros, { pagina: pagina + 1 }) %>">Próxima →</a><% } %>
+        </nav>
+      <% } %>
+    <% } else { %>
+      <div class="vazio">
+        <h3>Nenhum veículo encontrado</h3>
+        <p>Tente remover alguns filtros ou buscar por outro termo.</p>
+        <a href="/busca" class="botao">Ver todos os anúncios</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('compartilhado/views/rodape') %>

@@ -1,0 +1,32 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container secao">
+  <div class="cabecalho-pagina">
+    <h1>Créditos das fotos</h1>
+    <span class="texto-suave"><%= creditos.length %> fotos</span>
+  </div>
+  <p class="texto-suave">As fotos reais dos anúncios de demonstração vêm do Wikimedia Commons e são usadas de acordo com a licença de cada autor. As demais imagens são ilustrações geradas pelo próprio sistema.</p>
+
+  <% if (creditos.length) { %>
+    <div class="painel sem-padding">
+      <table class="tabela tabela-creditos">
+        <thead><tr><th>Modelo</th><th>Autor e licença</th><th>Anúncios</th><th>Original</th></tr></thead>
+        <tbody>
+          <% creditos.forEach((c) => { %>
+            <tr>
+              <td><%= c.marca %> <%= c.modelo %></td>
+              <td><%= c.credito %></td>
+              <td><%= c.anuncios %></td>
+              <td><a href="<%= c.fonte %>" target="_blank" rel="noopener">Ver no Commons</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="vazio">
+      <h3>Nenhuma foto real ainda</h3>
+      <p>Rode <strong>npm run fotos</strong> e depois <strong>npm run seed</strong> para baixar as fotos dos modelos.</p>
+    </div>
+  <% } %>
+</section>
+<%- include('compartilhado/views/rodape') %>

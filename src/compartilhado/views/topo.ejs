@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= locals.titulo ? `${titulo} · ${nomeSite}` : `${nomeSite} · Carros e motos` %></title>
+  <link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/estilo.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="<%= usuario && usuario.perfil === 'gestor' ? 'modo-gestor' : '' %>">
+  <header class="topo">
+    <div class="container topo-linha">
+      <a href="/" class="logo"><span class="logo-marca">Auto</span>Market</a>
+
+      <% if (!usuario || usuario.perfil !== 'gestor') { %>
+        <form action="/busca" method="get" class="busca-topo">
+          <input type="search" name="q" placeholder="Busque por marca, modelo ou versão" value="<%= locals.termoBusca || '' %>">
+          <button type="submit" aria-label="Buscar">Buscar</button>
+        </form>
+      <% } else { %>
+        <div class="topo-gestor-rotulo">Área do gestor</div>
+      <% } %>
+
+      <nav class="nav-topo">
+        <% if (!usuario) { %>
+          <a href="/entrar">Entrar</a>
+          <a href="/cadastro" class="botao botao-destaque">Criar conta</a>
+        <% } else { %>
+          <% if (usuario.perfil === 'anunciante') { %>
+            <a href="/meus-anuncios/novo" class="botao botao-destaque">+ Anunciar</a>
+          <% } %>
+          <a href="/notificacoes" class="sino" title="Notificações">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
+            <% if (naoLidas > 0) { %><span class="contador"><%= naoLidas %></span><% } %>
+          </a>
+          <details class="menu-conta">
+            <summary><span class="avatar"><%= usuario.nome.charAt(0).toUpperCase() %></span><span class="menu-nome"><%= usuario.nome.split(' ')[0] %></span></summary>
+            <div class="menu-lista">
+              <% if (usuario.perfil === 'gestor') { %>
+                <a href="/gestor">Painel</a>
+                <a href="/gestor/aprovacoes">Aprovações</a>
+                <a href="/gestor/denuncias">Denúncias</a>
+              <% } else { %>
+                <% if (usuario.perfil === 'anunciante') { %>
+                  <span class="menu-titulo">Vendas</span>
+                  <a href="/meus-anuncios">Meus anúncios</a>
+                  <a href="/vendas">Propostas recebidas</a>
+                  <a href="/perguntas-recebidas">Perguntas recebidas</a>
+                  <a href="/loja/<%= usuario.id %>">Minha loja</a>
+                  <span class="menu-titulo">Compras</span>
+                <% } %>
+                <a href="/favoritos">Favoritos</a>
+                <a href="/minhas-compras">Minhas compras e propostas</a>
+              <% } %>
+              <hr>
+              <a href="/perfil">Meu perfil</a>
+              <form action="/sair" method="post"><button type="submit" class="link-botao">Sair</button></form>
+            </div>
+          </details>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+
+  <% if (flash) { %>
+    <div class="container"><div class="alerta alerta-<%= flash.tipo %>"><%= flash.mensagem %></div></div>
+  <% } %>
+
+  <main class="conteudo">

@@ -1,0 +1,157 @@
+<%- include('compartilhado/views/topo') %>
+<%
+  const tipoAtual = dados.tipo === 'moto' ? 'moto' : 'carro';
+  const marcado = (v) => (v === 1 || v === '1' || v === 'on') ? 'checked' : '';
+%>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-conta') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina">
+      <h1><%= anuncioId ? 'Editar anúncio' : 'Anunciar veículo' %></h1>
+      <% if (anuncioId) { %><a href="/anuncio/<%= anuncioId %>">Ver anúncio →</a><% } %>
+    </div>
+
+    <% if (anuncioId) { %>
+      <div class="alerta alerta-aviso">Ao salvar alterações, o anúncio volta para aprovação da equipe antes de ser republicado.</div>
+    <% } %>
+    <% if (erro) { %><div class="alerta alerta-erro"><%= erro %></div><% } %>
+
+    <form action="<%= anuncioId ? `/meus-anuncios/${anuncioId}` : '/meus-anuncios' %>" method="post" enctype="multipart/form-data" class="formulario" id="form-anuncio">
+      <div class="painel">
+        <h2>1. Tipo e categoria</h2>
+        <div class="abas-tipo">
+          <label><input type="radio" name="tipo" value="carro" <%= tipoAtual === 'carro' ? 'checked' : '' %>><span>Carro</span></label>
+          <label><input type="radio" name="tipo" value="moto" <%= tipoAtual === 'moto' ? 'checked' : '' %>><span>Moto</span></label>
+        </div>
+        <label>Categoria
+          <select name="categoria_id" required>
+            <option value="">Escolha</option>
+            <% categorias.forEach((pai) => { %>
+              <optgroup label="<%= pai.nome %>" data-tipo="<%= pai.tipo_veiculo %>">
+                <% pai.filhas.forEach((f) => { %>
+                  <option value="<%= f.id %>" data-tipo="<%= pai.tipo_veiculo %>" <%= Number(dados.categoria_id) === f.id ? 'selected' : '' %>><%= f.nome %></option>
+                <% }) %>
+              </optgroup>
+            <% }) %>
+          </select>
+        </label>
+      </div>
+
+      <div class="painel">
+        <h2>2. Ficha técnica</h2>
+        <div class="grade-3">
+          <label>Marca
+            <input type="text" name="marca" value="<%= dados.marca || '' %>" required placeholder="Ex.: Toyota">
+          </label>
+          <label>Modelo
+            <input type="text" name="modelo" value="<%= dados.modelo || '' %>" required placeholder="Ex.: Corolla">
+          </label>
+          <label>Versão <span class="opcional">(opcional)</span>
+            <input type="text" name="versao" value="<%= dados.versao || '' %>" placeholder="Ex.: XEi 2.0 Flex">
+          </label>
+          <label>Ano de fabricação
+            <input type="number" name="ano_fabricacao" value="<%= dados.ano_fabricacao || '' %>" required min="1950" max="<%= anoMaximo %>">
+          </label>
+          <label>Ano do modelo
+            <input type="number" name="ano_modelo" value="<%= dados.ano_modelo || '' %>" required min="1950" max="<%= anoMaximo + 1 %>">
+          </label>
+          <label>Quilometragem
+            <input type="number" name="quilometragem" value="<%= dados.quilometragem ?? '' %>" required min="0" step="1">
+          </label>
+          <label>Combustível
+            <select name="combustivel" required>
+              <option value="">Escolha</option>
+              <% config.COMBUSTIVEIS.forEach((c) => { %><option <%= dados.combustivel === c ? 'selected' : '' %>><%= c %></option><% }) %>
+            </select>
+          </label>
+          <label>Câmbio
+            <select name="cambio" required>
+              <option value="">Escolha</option>
+              <% config.CAMBIOS.forEach((c) => { %><option <%= dados.cambio === c ? 'selected' : '' %>><%= c %></option><% }) %>
+            </select>
+          </label>
+          <label>Cor
+            <select name="cor" required>
+              <option value="">Escolha</option>
+              <% config.CORES.forEach((c) => { %><option <%= dados.cor === c ? 'selected' : '' %>><%= c %></option><% }) %>
+            </select>
+          </label>
+          <label class="campo-carro">Portas
+            <select name="portas">
+              <% [2, 3, 4, 5].forEach((p) => { %><option <%= Number(dados.portas || 4) === p ? 'selected' : '' %>><%= p %></option><% }) %>
+            </select>
+          </label>
+          <label class="campo-moto">Cilindrada (cc)
+            <input type="number" name="cilindrada" value="<%= dados.cilindrada || '' %>" min="50" max="2500" placeholder="Ex.: 160">
+          </label>
+          <label>Final da placa <span class="opcional">(opcional)</span>
+            <input type="number" name="final_placa" value="<%= dados.final_placa ?? '' %>" min="0" max="9">
+          </label>
+        </div>
+        <div class="checks-linha">
+          <label class="checkbox"><input type="checkbox" name="unico_dono" value="1" <%= marcado(dados.unico_dono) %>><span>Único dono</span></label>
+          <label class="checkbox"><input type="checkbox" name="laudo_cautelar" value="1" <%= marcado(dados.laudo_cautelar) %>><span>Laudo cautelar aprovado</span></label>
+          <label class="checkbox"><input type="checkbox" name="ipva_pago" value="1" <%= marcado(dados.ipva_pago) %>><span>IPVA pago</span></label>
+        </div>
+      </div>
+
+      <div class="painel">
+        <h2>3. Anúncio</h2>
+        <label>Título
+          <input type="text" name="titulo" value="<%= dados.titulo || '' %>" required minlength="10" maxlength="90" placeholder="Ex.: Toyota Corolla XEi 2.0 2021 impecável">
+        </label>
+        <label>Descrição
+          <textarea name="descricao" rows="6" required minlength="30" placeholder="Estado de conservação, revisões, opcionais, motivo da venda..."><%= dados.descricao || '' %></textarea>
+        </label>
+        <div class="grade-3">
+          <label>Preço (R$)
+            <input type="number" name="preco" value="<%= dados.preco || '' %>" required min="500" step="1">
+          </label>
+          <label>Cidade
+            <input type="text" name="cidade" value="<%= dados.cidade || '' %>" required>
+          </label>
+          <label>UF
+            <select name="uf" required>
+              <option value="">--</option>
+              <% config.UFS.forEach((uf) => { %><option <%= dados.uf === uf ? 'selected' : '' %>><%= uf %></option><% }) %>
+            </select>
+          </label>
+        </div>
+        <div class="checks-linha">
+          <label class="checkbox"><input type="checkbox" name="negociavel" value="1" <%= marcado(dados.negociavel) %>><span>Aceito propostas (preço negociável)</span></label>
+          <label class="checkbox"><input type="checkbox" name="aceita_troca" value="1" <%= marcado(dados.aceita_troca) %>><span>Aceito troca</span></label>
+        </div>
+      </div>
+
+      <div class="painel" id="fotos">
+        <h2>4. Fotos</h2>
+        <% if (fotos.length) { %>
+          <div class="fotos-atuais">
+            <% fotos.forEach((f, i) => { %>
+              <div class="foto-atual">
+                <img src="/uploads/<%= f.arquivo %>" alt="">
+                <% if (i === 0) { %><span class="selo-capa">Capa</span><% } %>
+                <div class="foto-acoes">
+                  <% if (i > 0) { %><button type="submit" formaction="/meus-anuncios/<%= anuncioId %>/fotos/<%= f.id %>/capa" formenctype="application/x-www-form-urlencoded" formnovalidate class="link-botao">Usar como capa</button><% } %>
+                  <% if (fotos.length > 1) { %><button type="submit" formaction="/meus-anuncios/<%= anuncioId %>/fotos/<%= f.id %>/remover" formenctype="application/x-www-form-urlencoded" formnovalidate class="link-botao perigo">Remover</button><% } %>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+        <label class="upload-area">
+          <input type="file" name="fotos" accept="image/jpeg,image/png,image/webp" multiple <%= !anuncioId ? 'required' : '' %>>
+          <span><strong>Clique para escolher as fotos</strong><small>JPG, PNG ou WEBP · até 5 MB cada · máximo de <%= config.MAX_FOTOS %> fotos. A primeira será a capa.</small></span>
+        </label>
+        <div class="previa-fotos"></div>
+      </div>
+
+      <div class="acoes-formulario">
+        <a href="/meus-anuncios" class="botao botao-contorno">Cancelar</a>
+        <button type="submit" class="botao botao-destaque"><%= anuncioId ? 'Salvar e enviar para aprovação' : 'Enviar para aprovação' %></button>
+      </div>
+    </form>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

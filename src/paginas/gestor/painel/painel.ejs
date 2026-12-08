@@ -1,0 +1,113 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-gestor') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina">
+      <h1>Painel</h1>
+      <a href="/gestor/relatorio-vendas.csv" class="botao botao-contorno">Exportar vendas (CSV)</a>
+    </div>
+
+    <% if (pendencias.aprovacoes || pendencias.denuncias) { %>
+      <div class="faixa-pendencias">
+        <% if (pendencias.aprovacoes) { %><a href="/gestor/aprovacoes"><strong><%= pendencias.aprovacoes %></strong> anúncio(s) aguardando aprovação →</a><% } %>
+        <% if (pendencias.denuncias) { %><a href="/gestor/denuncias"><strong><%= pendencias.denuncias %></strong> denúncia(s) em aberto →</a><% } %>
+      </div>
+    <% } %>
+
+    <div class="cartoes-numeros cartoes-4">
+      <div class="cartao-numero"><span>Valor negociado</span><strong><%= h.preco(vendas.valor) %></strong><small><%= vendas.total %> vendas concluídas</small></div>
+      <div class="cartao-numero destaque"><span>Receita da plataforma</span><strong><%= h.preco(vendas.comissao, true) %></strong><small>comissão de <%= (taxa * 100).toLocaleString('pt-BR') %>% por venda</small></div>
+      <div class="cartao-numero"><span>Ticket médio</span><strong><%= h.preco(vendas.ticket) %></strong><small>por veículo vendido</small></div>
+      <div class="cartao-numero"><span>Usuários</span><strong><%= usuarios.total %></strong><small><%= usuarios.novos %> novos em 30 dias · <%= usuarios.bloqueados %> bloqueados</small></div>
+    </div>
+
+    <div class="grade-painel">
+      <div class="painel">
+        <h2>Valor vendido por mês</h2>
+        <div class="grafico-colunas">
+          <% meses.forEach((m) => { %>
+            <div class="coluna" title="<%= m.total %> vendas · <%= h.preco(m.valor) %>">
+              <span class="coluna-valor"><%= m.valor ? h.preco(m.valor / 1000).replace(/\s/g, '') + 'k' : '' %></span>
+              <div class="coluna-barra" style="height: <%= Math.max(2, Math.round(m.valor / maiorMes * 100)) %>%"></div>
+              <span class="coluna-rotulo"><%= m.rotulo %></span>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="painel">
+        <h2>Anúncios por status</h2>
+        <ul class="lista-status">
+          <% anuncios.forEach((a) => { %>
+            <li>
+              <span class="etiqueta status-<%= a.status %>"><%= h.rotuloStatus(a.status) %></span>
+              <div class="barra"><div class="barra-<%= a.status %>" style="width: <%= totalAnuncios ? Math.round(a.total / totalAnuncios * 100) : 0 %>%"></div></div>
+              <strong><%= a.total %></strong>
+            </li>
+          <% }) %>
+        </ul>
+        <p class="texto-suave pequeno"><%= totalAnuncios %> anúncios no total · <%= propostas.total %> propostas (<%= propostas.pendentes %> pendentes)</p>
+      </div>
+
+      <div class="painel">
+        <h2>Usuários por perfil</h2>
+        <div class="divisao-perfis">
+          <div><strong><%= usuarios.compradores %></strong><span>Compradores</span></div>
+          <div><strong><%= usuarios.anunciantes %></strong><span>Anunciantes</span></div>
+          <div><strong><%= usuarios.bloqueados %></strong><span>Bloqueados</span></div>
+        </div>
+        <a href="/gestor/usuarios" class="pequeno">Gerenciar usuários →</a>
+      </div>
+
+      <div class="painel">
+        <h2>Categorias com mais anúncios ativos</h2>
+        <ul class="lista-status">
+          <% categorias.forEach((c) => { %>
+            <li>
+              <span class="rotulo-categoria"><%= c.nome %> <small><%= c.pai %></small></span>
+              <div class="barra"><div style="width: <%= Math.round(c.ativos / maiorCategoria * 100) %>%"></div></div>
+              <strong><%= c.ativos %></strong>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grade-painel grade-painel-vendas">
+      <div class="painel">
+        <h2>Anunciantes que mais venderam</h2>
+        <% if (anunciantes.length) { %>
+          <table class="tabela">
+            <thead><tr><th>Anunciante</th><th>Vendas</th><th>Valor</th><th>Nota</th></tr></thead>
+            <tbody>
+              <% anunciantes.forEach((a) => { %>
+                <tr><td><a href="/loja/<%= a.id %>"><%= a.nome %></a></td><td><%= a.vendas %></td><td><%= h.preco(a.valor) %></td><td><%= a.nota || '-' %></td></tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } else { %><p class="texto-suave">Nenhuma venda ainda.</p><% } %>
+      </div>
+
+      <div class="painel">
+        <h2>Últimas vendas</h2>
+        <% if (ultimasVendas.length) { %>
+          <table class="tabela">
+            <thead><tr><th>Data</th><th>Veículo</th><th>Valor</th><th>Comissão</th></tr></thead>
+            <tbody>
+              <% ultimasVendas.forEach((v) => { %>
+                <tr>
+                  <td><%= h.data(v.respondido_em) %></td>
+                  <td><a href="/anuncio/<%= v.anuncio_id %>"><%= v.titulo %></a><br><small class="texto-suave"><%= v.anunciante %> → <%= v.comprador %></small></td>
+                  <td><%= h.preco(v.valor) %></td>
+                  <td><%= h.preco(v.comissao, true) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } else { %><p class="texto-suave">Nenhuma venda ainda.</p><% } %>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

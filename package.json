@@ -1,0 +1,24 @@
+{
+  "name": "automarket",
+  "version": "1.0.0",
+  "description": "Marketplace de carros e motos",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning --watch server.js",
+    "seed": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/banco/seed.js",
+    "fotos": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/banco/fotos.js",
+    "preparar": "npm run fotos && npm run seed"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "multer": "^2.0.2"
+  }
+}

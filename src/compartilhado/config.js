@@ -1,0 +1,27 @@
+module.exports = {
+  MODO_DEMO: process.env.MODO_DEMO !== '0',
+  CONTAS_DEMO: ['gestor@automarket.local', 'rota@automarket.local', 'ana@automarket.local'],
+  COMISSAO: 0.03,
+  POR_PAGINA: 12,
+  MAX_FOTOS: 10,
+  UFS: ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'],
+  COMBUSTIVEIS: ['Flex', 'Gasolina', 'Etanol', 'Diesel', 'Elétrico', 'Híbrido'],
+  CAMBIOS: ['Manual', 'Automático', 'CVT', 'Automatizado'],
+  CORES: ['Branco', 'Preto', 'Prata', 'Cinza', 'Vermelho', 'Azul', 'Verde', 'Amarelo', 'Marrom', 'Laranja', 'Outra'],
+  FORMAS_PAGAMENTO: { a_vista: 'À vista', financiado: 'Financiamento', troca: 'Troca + diferença' },
+  MOTIVOS_DENUNCIA: ['Anúncio falso ou golpe', 'Preço enganoso', 'Veículo com restrição não informada', 'Fotos que não correspondem ao veículo', 'Comportamento abusivo', 'Outro'],
+  STATUS_ANUNCIO: {
+    aguardando: 'Aguardando aprovação',
+    ativo: 'Ativo',
+    pausado: 'Pausado',
+    vendido: 'Vendido',
+    rejeitado: 'Rejeitado',
+    encerrado: 'Encerrado',
+  },
+  STATUS_PROPOSTA: {
+    pendente: 'Pendente',
+    aceita: 'Aceita',
+    recusada: 'Recusada',
+    cancelada: 'Cancelada',
+  },
+};

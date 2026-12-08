@@ -1,0 +1,12 @@
+<aside class="menu-lateral">
+  <a href="/gestor" class="<%= caminho === '/gestor' ? 'ativo' : '' %>">Painel</a>
+  <a href="/gestor/aprovacoes" class="<%= caminho.startsWith('/gestor/aprovacoes') ? 'ativo' : '' %>">
+    Aprovações <% if (pendencias && pendencias.aprovacoes) { %><span class="contador"><%= pendencias.aprovacoes %></span><% } %>
+  </a>
+  <a href="/gestor/denuncias" class="<%= caminho.startsWith('/gestor/denuncias') ? 'ativo' : '' %>">
+    Denúncias <% if (pendencias && pendencias.denuncias) { %><span class="contador"><%= pendencias.denuncias %></span><% } %>
+  </a>
+  <a href="/gestor/usuarios" class="<%= caminho.startsWith('/gestor/usuarios') ? 'ativo' : '' %>">Usuários</a>
+  <a href="/gestor/categorias" class="<%= caminho.startsWith('/gestor/categorias') ? 'ativo' : '' %>">Categorias</a>
+  <a href="/gestor/registro" class="<%= caminho.startsWith('/gestor/registro') ? 'ativo' : '' %>">Registro de ações</a>
+</aside>

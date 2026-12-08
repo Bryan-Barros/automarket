@@ -1,0 +1,68 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-conta') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina"><h1>Propostas recebidas</h1></div>
+
+    <div class="cartoes-numeros">
+      <div class="cartao-numero"><span>Vendas concluídas</span><strong><%= resumo.vendas %></strong></div>
+      <div class="cartao-numero"><span>Total vendido</span><strong><%= h.preco(resumo.faturado) %></strong></div>
+      <div class="cartao-numero"><span>Comissão paga (<%= (taxa * 100).toLocaleString('pt-BR') %>%)</span><strong><%= h.preco(resumo.comissao, true) %></strong></div>
+      <div class="cartao-numero <%= resumo.pendentes ? 'destaque' : '' %>"><span>Aguardando resposta</span><strong><%= resumo.pendentes %></strong></div>
+    </div>
+
+    <nav class="abas">
+      <% Object.entries(config.STATUS_PROPOSTA).forEach(([chave, rotulo]) => { %>
+        <a href="/vendas?status=<%= chave %>" class="<%= statusAtual === chave ? 'ativa' : '' %>"><%= chave === 'aceita' ? 'Vendas' : rotulo + 's' %> <small><%= contagem[chave] || 0 %></small></a>
+      <% }) %>
+    </nav>
+
+    <% if (propostas.length) { %>
+      <div class="lista-negociacoes">
+        <% propostas.forEach((p) => { const desconto = Math.round((1 - p.valor / p.preco_anuncio) * 100); %>
+          <article class="negociacao painel">
+            <a href="/anuncio/<%= p.anuncio_id %>" class="negociacao-foto">
+              <% if (p.capa) { %><img src="/uploads/<%= p.capa %>" alt=""><% } %>
+            </a>
+            <div class="negociacao-corpo">
+              <div class="negociacao-topo">
+                <a href="/anuncio/<%= p.anuncio_id %>" class="negociacao-titulo"><%= p.titulo %></a>
+                <span class="etiqueta proposta-<%= p.status %>"><%= h.rotuloProposta(p.status) %></span>
+              </div>
+              <p class="valor-proposta">
+                <%= h.preco(p.valor) %>
+                <small><%= p.tipo === 'compra' ? 'pelo preço anunciado' : `proposta · ${desconto}% abaixo do anunciado (${h.preco(p.preco_anuncio)})` %></small>
+              </p>
+              <p class="meta"><%= p.comprador %> · <%= p.comprador_cidade %>/<%= p.comprador_uf %> · <%= h.rotuloPagamento(p.forma_pagamento) %> · <%= h.data(p.criado_em, true) %></p>
+              <% if (p.mensagem) { %><p class="mensagem-citada"><%= p.mensagem %></p><% } %>
+
+              <% if (p.status === 'pendente') { %>
+                <div class="acoes-linha">
+                  <form action="/vendas/<%= p.id %>/aceitar" method="post" data-confirmar="Aceitar <%= h.preco(p.valor) %> e marcar o veículo como vendido? As outras propostas deste anúncio serão recusadas.">
+                    <button type="submit" class="botao botao-destaque botao-pequeno">Aceitar e vender</button>
+                  </form>
+                  <form action="/vendas/<%= p.id %>/recusar" method="post">
+                    <button type="submit" class="botao botao-contorno botao-pequeno">Recusar</button>
+                  </form>
+                </div>
+                <% if (p.status_anuncio !== 'ativo') { %><p class="meta">O anúncio está <%= h.rotuloStatus(p.status_anuncio).toLowerCase() %>. Reative-o para aceitar.</p><% } %>
+              <% } %>
+
+              <% if (p.status === 'aceita') { %>
+                <div class="caixa-sucesso">
+                  <strong>Venda concluída.</strong> Comissão da plataforma: <%= h.preco(p.comissao, true) %>. Contato do comprador:
+                  <%= p.comprador_email %><% if (p.comprador_telefone) { %> · <%= p.comprador_telefone %><% } %>
+                </div>
+                <% if (p.nota) { %><p class="meta">Avaliação recebida: <span class="estrelas"><%= h.estrelas(p.nota) %></span> <%= p.comentario_avaliacao || '' %></p><% } %>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="vazio"><h3>Nada por aqui</h3><p>Nenhuma proposta com este status.</p></div>
+    <% } %>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

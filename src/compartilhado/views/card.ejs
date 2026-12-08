@@ -1,0 +1,21 @@
+<a href="/anuncio/<%= anuncio.id %>" class="card">
+  <div class="card-foto">
+    <% if (anuncio.capa) { %>
+      <img src="/uploads/<%= anuncio.capa %>" alt="<%= anuncio.titulo %>" loading="lazy">
+    <% } else { %>
+      <div class="sem-foto">Sem foto</div>
+    <% } %>
+    <span class="selo-tipo"><%= anuncio.tipo === 'moto' ? 'Moto' : 'Carro' %></span>
+    <% if (anuncio.status !== 'ativo') { %>
+      <span class="selo-status status-<%= anuncio.status %>"><%= h.rotuloStatus(anuncio.status) %></span>
+    <% } else if (anuncio.laudo_cautelar) { %>
+      <span class="selo-laudo">Laudo aprovado</span>
+    <% } %>
+  </div>
+  <div class="card-corpo">
+    <h3 class="card-titulo"><%= anuncio.titulo %></h3>
+    <p class="card-specs"><%= anuncio.ano_fabricacao %>/<%= anuncio.ano_modelo %> · <%= h.km(anuncio.quilometragem) %> · <%= anuncio.cambio %></p>
+    <p class="card-preco"><%= h.preco(anuncio.preco) %></p>
+    <p class="card-local"><%= anuncio.cidade %> - <%= anuncio.uf %></p>
+  </div>
+</a>

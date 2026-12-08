@@ -1,0 +1,75 @@
+<%- include('compartilhado/views/topo') %>
+<% const nomeLoja = loja.nome_loja || loja.nome; %>
+
+<section class="loja-capa">
+  <div class="container loja-cabecalho">
+    <span class="avatar avatar-xl"><%= nomeLoja.charAt(0).toUpperCase() %></span>
+    <div>
+      <h1><%= nomeLoja %></h1>
+      <p><%= loja.cidade %> - <%= loja.uf %> · No AutoMarket desde <%= h.data(loja.criado_em).slice(3) %></p>
+      <% if (loja.bloqueado) { %><span class="etiqueta status-rejeitado">Conta bloqueada</span><% } %>
+    </div>
+    <div class="loja-numeros">
+      <div><strong><%= reputacao.media || '-' %></strong><span>nota média</span></div>
+      <div><strong><%= anuncios.length %></strong><span>à venda</span></div>
+      <div><strong><%= vendidos %></strong><span>vendidos</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="container loja-grade">
+  <div>
+    <% if (loja.sobre) { %><div class="painel"><h2>Sobre</h2><p class="descricao"><%= loja.sobre %></p></div><% } %>
+
+    <div class="secao-cabecalho"><h2>Veículos à venda</h2></div>
+    <% if (anuncios.length) { %>
+      <div class="grade-cards grade-cards-3">
+        <% anuncios.forEach((anuncio) => { %><%- include('compartilhado/views/card', { anuncio }) %><% }) %>
+      </div>
+    <% } else { %>
+      <p class="vazio">Nenhum anúncio ativo no momento.</p>
+    <% } %>
+  </div>
+
+  <aside>
+    <div class="painel">
+      <h2>Avaliações</h2>
+      <p class="nota-grande"><%= reputacao.media || '-' %> <span class="estrelas"><%= h.estrelas(reputacao.media) %></span></p>
+      <p class="texto-suave"><%= reputacao.total %> avaliações de compradores</p>
+      <div class="barras-notas">
+        <% distribuicao.forEach((d) => { %>
+          <div class="barra-nota">
+            <span><%= d.nota %>★</span>
+            <div class="barra"><div style="width: <%= reputacao.total ? Math.round(d.total / reputacao.total * 100) : 0 %>%"></div></div>
+            <span><%= d.total %></span>
+          </div>
+        <% }) %>
+      </div>
+      <ul class="lista-avaliacoes">
+        <% avaliacoes.forEach((a) => { %>
+          <li>
+            <span class="estrelas"><%= h.estrelas(a.nota) %></span>
+            <% if (a.comentario) { %><p><%= a.comentario %></p><% } %>
+            <p class="meta"><%= a.comprador.split(' ')[0] %> · <%= a.titulo %> · <%= h.data(a.criado_em) %></p>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <% if (usuario && usuario.perfil !== 'gestor' && usuario.id !== loja.id) { %>
+      <details class="denunciar">
+        <summary>Denunciar este anunciante</summary>
+        <form action="/loja/<%= loja.id %>/denuncia" method="post" class="formulario">
+          <select name="motivo" required>
+            <option value="">Escolha o motivo</option>
+            <% motivos.forEach((m) => { %><option><%= m %></option><% }) %>
+          </select>
+          <textarea name="descricao" rows="2" maxlength="1000" placeholder="Conte o que aconteceu (opcional)"></textarea>
+          <button type="submit" class="botao botao-perigo">Enviar denúncia</button>
+        </form>
+      </details>
+    <% } %>
+  </aside>
+</section>
+
+<%- include('compartilhado/views/rodape') %>

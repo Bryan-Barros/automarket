@@ -1,0 +1,78 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-gestor') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina">
+      <h1>Aprovação de anúncios</h1>
+      <span class="texto-suave"><%= anuncios.length %> na fila</span>
+    </div>
+
+    <% if (anuncios.length) { %>
+      <% anuncios.forEach((a) => {
+           const diferenca = a.media_modelo ? Math.round((a.preco / a.media_modelo - 1) * 100) : null; %>
+        <article class="painel cartao-aprovacao" id="anuncio-<%= a.id %>">
+          <div class="aprovacao-fotos">
+            <% a.fotos.slice(0, 4).forEach((f) => { %><img src="/uploads/<%= f.arquivo %>" alt=""><% }) %>
+            <% if (a.fotos.length > 4) { %><span class="mais-fotos">+<%= a.fotos.length - 4 %></span><% } %>
+          </div>
+          <div class="aprovacao-info">
+            <div class="negociacao-topo">
+              <h2><%= a.titulo %></h2>
+              <strong class="preco-medio"><%= h.preco(a.preco) %></strong>
+            </div>
+            <p class="meta">
+              <%= a.categoria_pai %> › <%= a.categoria %> · <%= a.marca %> <%= a.modelo %> <%= a.versao || '' %> ·
+              <%= a.ano_fabricacao %>/<%= a.ano_modelo %> · <%= h.km(a.quilometragem) %> · <%= a.cambio %> · <%= a.combustivel %> · <%= a.cidade %>/<%= a.uf %>
+            </p>
+            <p class="descricao-curta"><%= a.descricao %></p>
+            <ul class="sinais">
+              <li>Anunciante: <a href="/loja/<%= a.anunciante_id %>"><%= a.anunciante %></a> (desde <%= h.data(a.anunciante_desde) %>)</li>
+              <li><%= a.aprovados_antes %> anúncio(s) aprovados antes · <span class="<%= a.rejeitados_antes ? 'texto-perigo' : '' %>"><%= a.rejeitados_antes %> rejeitado(s)</span></li>
+              <% if (diferenca !== null) { %>
+                <li class="<%= diferenca < -25 ? 'texto-perigo' : '' %>">Preço <%= diferenca >= 0 ? diferenca + '% acima' : Math.abs(diferenca) + '% abaixo' %> da média de outros <%= a.modelo %> na plataforma (<%= h.preco(a.media_modelo) %>)</li>
+              <% } %>
+              <li><%= a.fotos.length %> foto(s) · enviado em <%= h.data(a.atualizado_em, true) %></li>
+            </ul>
+            <div class="acoes-aprovacao">
+              <a href="/anuncio/<%= a.id %>" target="_blank" class="botao botao-contorno botao-pequeno">Ver anúncio completo</a>
+              <form action="/gestor/aprovacoes/<%= a.id %>/aprovar" method="post">
+                <button type="submit" class="botao botao-sucesso botao-pequeno">Aprovar</button>
+              </form>
+              <details class="rejeitar">
+                <summary class="botao botao-perigo botao-pequeno">Rejeitar</summary>
+                <form action="/gestor/aprovacoes/<%= a.id %>/rejeitar" method="post" class="formulario">
+                  <select name="motivo_pronto">
+                    <option value="">Motivo (opcional)</option>
+                    <% motivos.forEach((m) => { %><option><%= m %></option><% }) %>
+                  </select>
+                  <textarea name="motivo" rows="2" maxlength="400" placeholder="Justificativa para o anunciante"></textarea>
+                  <button type="submit" class="botao botao-perigo botao-pequeno">Confirmar rejeição</button>
+                </form>
+              </details>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    <% } else { %>
+      <div class="vazio"><h3>Fila vazia</h3><p>Nenhum anúncio aguardando aprovação.</p></div>
+    <% } %>
+
+    <% if (recentes.length) { %>
+      <div class="painel">
+        <h2>Decisões recentes</h2>
+        <ul class="lista-registro">
+          <% recentes.forEach((r) => { %>
+            <li>
+              <span class="etiqueta <%= r.acao === 'aprovar_anuncio' ? 'status-ativo' : 'status-rejeitado' %>"><%= r.acao === 'aprovar_anuncio' ? 'Aprovado' : 'Rejeitado' %></span>
+              <a href="/anuncio/<%= r.alvo_id %>"><%= r.titulo || '#' + r.alvo_id %></a>
+              <% if (r.acao === 'rejeitar_anuncio') { %><small class="texto-suave">— <%= r.detalhe %></small><% } %>
+              <time><%= h.data(r.criado_em, true) %></time>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

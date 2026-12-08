@@ -1,0 +1,41 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-gestor') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina"><h1>Registro de ações</h1></div>
+
+    <form action="/gestor/registro" method="get" class="barra-filtros">
+      <select name="acao" data-enviar-ao-mudar>
+        <option value="">Todas as ações</option>
+        <% Object.entries(acoes).forEach(([chave, rotulo]) => { %>
+          <option value="<%= chave %>" <%= acaoAtual === chave ? 'selected' : '' %>><%= rotulo %></option>
+        <% }) %>
+      </select>
+    </form>
+
+    <div class="painel sem-padding">
+      <% if (registros.length) { %>
+        <table class="tabela">
+          <thead><tr><th>Data</th><th>Gestor</th><th>Ação</th><th>Detalhe</th></tr></thead>
+          <tbody>
+            <% registros.forEach((r) => { %>
+              <tr>
+                <td class="pequeno"><%= h.data(r.criado_em, true) %></td>
+                <td><%= r.gestor %></td>
+                <td><span class="etiqueta acao-<%= r.acao.split('_')[0] %>"><%= r.rotulo %></span></td>
+                <td>
+                  <% if (r.link) { %><a href="<%= r.link %>">#<%= r.alvo_id %></a><% } %>
+                  <%= r.detalhe || '' %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } else { %>
+        <p class="vazio">Nenhuma ação registrada.</p>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

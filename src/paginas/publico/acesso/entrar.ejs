@@ -1,0 +1,22 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container acesso">
+  <div class="acesso-caixa">
+    <h1>Entrar</h1>
+    <p class="texto-suave">Acesse sua conta para comprar, anunciar ou administrar.</p>
+
+    <% if (erro) { %><div class="alerta alerta-erro"><%= erro %></div><% } %>
+
+    <form action="/entrar" method="post" class="formulario">
+      <input type="hidden" name="voltar" value="<%= voltar %>">
+      <label>E-mail
+        <input type="email" name="email" value="<%= email %>" required autofocus>
+      </label>
+      <label>Senha
+        <input type="password" name="senha" required>
+      </label>
+      <button type="submit" class="botao botao-destaque botao-largo">Entrar</button>
+    </form>
+    <p class="acesso-rodape">Ainda não tem conta? <a href="/cadastro">Cadastre-se</a></p>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

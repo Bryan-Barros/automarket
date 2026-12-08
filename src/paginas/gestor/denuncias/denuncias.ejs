@@ -1,0 +1,63 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-gestor') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina"><h1>Denúncias</h1></div>
+
+    <nav class="abas">
+      <a href="/gestor/denuncias" class="<%= statusAtual === 'aberta' ? 'ativa' : '' %>">Abertas <small><%= contagem.aberta || 0 %></small></a>
+      <a href="/gestor/denuncias?status=procedente" class="<%= statusAtual === 'procedente' ? 'ativa' : '' %>">Procedentes <small><%= contagem.procedente || 0 %></small></a>
+      <a href="/gestor/denuncias?status=improcedente" class="<%= statusAtual === 'improcedente' ? 'ativa' : '' %>">Improcedentes <small><%= contagem.improcedente || 0 %></small></a>
+    </nav>
+
+    <% if (denuncias.length) { %>
+      <% denuncias.forEach((d) => { %>
+        <article class="painel cartao-denuncia" id="denuncia-<%= d.id %>">
+          <div class="negociacao-topo">
+            <h2><%= d.motivo %></h2>
+            <span class="etiqueta"><%= d.anuncio_id ? 'Anúncio' : 'Usuário' %></span>
+          </div>
+          <p class="meta">Denunciado por <%= d.denunciante %> em <%= h.data(d.criado_em, true) %></p>
+          <% if (d.descricao) { %><p class="mensagem-citada"><%= d.descricao %></p><% } %>
+          <ul class="sinais">
+            <% if (d.anuncio_id) { %>
+              <li>Anúncio: <a href="/anuncio/<%= d.anuncio_id %>" target="_blank"><%= d.titulo %></a> <span class="etiqueta status-<%= d.status_anuncio %>"><%= h.rotuloStatus(d.status_anuncio) %></span></li>
+            <% } %>
+            <% if (d.usuario_id) { %>
+              <li>
+                Anunciante: <a href="/loja/<%= d.usuario_id %>" target="_blank"><%= d.denunciado %></a>
+                <% if (d.denunciado_bloqueado) { %><span class="etiqueta status-rejeitado">Bloqueado</span><% } %>
+                · <span class="<%= d.total_contra > 1 ? 'texto-perigo' : '' %>"><%= d.total_contra %> denúncia(s) contra este usuário</span>
+              </li>
+            <% } %>
+          </ul>
+
+          <% if (d.status === 'aberta') { %>
+            <form action="/gestor/denuncias/<%= d.id %>/resolver" method="post" class="formulario form-decisao">
+              <div class="opcoes-decisao">
+                <label class="checkbox"><input type="radio" name="decisao" value="improcedente" required><span>Improcedente (arquivar)</span></label>
+                <% if (d.anuncio_id) { %>
+                  <label class="checkbox"><input type="radio" name="decisao" value="remover_anuncio"><span>Procedente: remover anúncio</span></label>
+                <% } %>
+                <% if (d.usuario_id && !d.denunciado_bloqueado) { %>
+                  <label class="checkbox"><input type="radio" name="decisao" value="bloquear_usuario"><span>Procedente: bloquear anunciante</span></label>
+                <% } %>
+              </div>
+              <input type="text" name="resolucao" required minlength="5" maxlength="500" placeholder="Justificativa da decisão">
+              <button type="submit" class="botao botao-destaque botao-pequeno">Registrar decisão</button>
+            </form>
+          <% } else { %>
+            <div class="<%= d.status === 'procedente' ? 'caixa-erro' : 'caixa-info' %> pequeno">
+              <strong><%= d.status === 'procedente' ? 'Procedente' : 'Improcedente' %></strong> · <%= d.resolucao %>
+              <br><small><%= d.gestor %> em <%= h.data(d.resolvido_em, true) %></small>
+            </div>
+          <% } %>
+        </article>
+      <% }) %>
+    <% } else { %>
+      <div class="vazio"><h3>Nenhuma denúncia aqui</h3></div>
+    <% } %>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

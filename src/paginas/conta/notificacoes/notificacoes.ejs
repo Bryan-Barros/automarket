@@ -1,0 +1,22 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <% if (usuario.perfil === 'gestor') { %><%- include('compartilhado/views/menu-gestor') %><% } else { %><%- include('compartilhado/views/menu-conta') %><% } %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina"><h1>Notificações</h1></div>
+
+    <% if (notificacoes.length) { %>
+      <ul class="lista-notificacoes painel">
+        <% notificacoes.forEach((n) => { %>
+          <li class="<%= n.lida ? '' : 'nao-lida' %>">
+            <% if (n.link) { %><a href="<%= n.link %>"><%= n.mensagem %></a><% } else { %><span><%= n.mensagem %></span><% } %>
+            <time><%= h.data(n.criado_em, true) %></time>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <div class="vazio"><h3>Tudo em dia</h3><p>Você não tem notificações.</p></div>
+    <% } %>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

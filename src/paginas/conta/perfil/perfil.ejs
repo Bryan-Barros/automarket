@@ -1,0 +1,79 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <% if (usuario.perfil === 'gestor') { %><%- include('compartilhado/views/menu-gestor') %><% } else { %><%- include('compartilhado/views/menu-conta') %><% } %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina">
+      <h1>Meu perfil</h1>
+      <span class="etiqueta etiqueta-perfil"><%= dados.perfil === 'gestor' ? 'Gestor' : dados.perfil === 'anunciante' ? 'Anunciante' : 'Comprador' %></span>
+    </div>
+
+    <% if (erro) { %><div class="alerta alerta-erro"><%= erro %></div><% } %>
+
+    <% if (resumo) { %>
+      <div class="cartoes-numeros">
+        <% if (dados.perfil === 'anunciante') { %>
+          <div class="cartao-numero"><span>Anúncios ativos</span><strong><%= resumo.ativos %></strong></div>
+          <div class="cartao-numero"><span>Vendidos</span><strong><%= resumo.vendidos %></strong></div>
+        <% } %>
+        <div class="cartao-numero"><span>Favoritos</span><strong><%= resumo.favoritos %></strong></div>
+        <div class="cartao-numero"><span>Propostas enviadas</span><strong><%= resumo.propostas %></strong></div>
+        <div class="cartao-numero"><span>Compras</span><strong><%= resumo.compras %></strong></div>
+      </div>
+    <% } %>
+
+    <div class="painel">
+      <h2>Dados pessoais</h2>
+      <form action="/perfil" method="post" class="formulario">
+        <div class="grade-2">
+          <label>Nome completo
+            <input type="text" name="nome" value="<%= dados.nome %>" required minlength="3">
+          </label>
+          <label>E-mail
+            <input type="email" value="<%= dados.email %>" disabled>
+            <small>O e-mail não pode ser alterado.</small>
+          </label>
+          <label>Telefone / WhatsApp
+            <input type="tel" name="telefone" value="<%= dados.telefone || '' %>">
+            <small>Só é mostrado à outra parte depois que uma negociação é aceita.</small>
+          </label>
+          <div class="grade-cidade">
+            <label>Cidade
+              <input type="text" name="cidade" value="<%= dados.cidade || '' %>" <%= dados.perfil !== 'gestor' ? 'required' : '' %>>
+            </label>
+            <label>UF
+              <select name="uf">
+                <option value="">--</option>
+                <% ufs.forEach((uf) => { %><option <%= dados.uf === uf ? 'selected' : '' %>><%= uf %></option><% }) %>
+              </select>
+            </label>
+          </div>
+          <% if (dados.perfil === 'anunciante') { %>
+            <label>Nome da loja
+              <input type="text" name="nome_loja" value="<%= dados.nome_loja || '' %>" placeholder="Deixe em branco para usar seu nome">
+            </label>
+          <% } %>
+        </div>
+        <% if (dados.perfil === 'anunciante') { %>
+          <label>Sobre a loja
+            <textarea name="sobre" rows="3" maxlength="1500" placeholder="Horário de atendimento, endereço da loja, garantias oferecidas..."><%= dados.sobre || '' %></textarea>
+          </label>
+        <% } %>
+        <button type="submit" class="botao botao-destaque">Salvar alterações</button>
+      </form>
+    </div>
+
+    <div class="painel">
+      <h2>Alterar senha</h2>
+      <form action="/perfil/senha" method="post" class="formulario">
+        <div class="grade-3">
+          <label>Senha atual<input type="password" name="atual" required></label>
+          <label>Nova senha<input type="password" name="nova" required minlength="8"></label>
+          <label>Confirmar nova senha<input type="password" name="confirmar" required minlength="8"></label>
+        </div>
+        <button type="submit" class="botao">Alterar senha</button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

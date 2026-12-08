@@ -1,0 +1,76 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-conta') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina"><h1>Compras e propostas</h1></div>
+
+    <div class="cartoes-numeros">
+      <div class="cartao-numero"><span>Compras concluídas</span><strong><%= totais.compras %></strong></div>
+      <div class="cartao-numero"><span>Aguardando resposta</span><strong><%= totais.pendentes %></strong></div>
+      <div class="cartao-numero"><span>Total negociado</span><strong><%= h.preco(totais.gasto) %></strong></div>
+    </div>
+
+    <% if (propostas.length) { %>
+      <div class="lista-negociacoes">
+        <% propostas.forEach((p) => { %>
+          <article class="negociacao painel">
+            <a href="/anuncio/<%= p.anuncio_id %>" class="negociacao-foto">
+              <% if (p.capa) { %><img src="/uploads/<%= p.capa %>" alt=""><% } %>
+            </a>
+            <div class="negociacao-corpo">
+              <div class="negociacao-topo">
+                <a href="/anuncio/<%= p.anuncio_id %>" class="negociacao-titulo"><%= p.titulo %></a>
+                <span class="etiqueta proposta-<%= p.status %>"><%= h.rotuloProposta(p.status) %></span>
+              </div>
+              <p class="meta">
+                <%= p.tipo === 'compra' ? 'Compra pelo preço anunciado' : 'Proposta' %> ·
+                <strong><%= h.preco(p.valor) %></strong>
+                <% if (p.tipo === 'proposta') { %>(anunciado por <%= h.preco(p.preco_anuncio) %>)<% } %> ·
+                <%= h.rotuloPagamento(p.forma_pagamento) %> · <%= h.data(p.criado_em) %>
+              </p>
+              <p class="meta">Anunciante: <a href="/loja/<%= p.anunciante_id %>"><%= p.loja %></a></p>
+              <% if (p.mensagem) { %><p class="mensagem-citada"><%= p.mensagem %></p><% } %>
+
+              <% if (p.status === 'pendente') { %>
+                <form action="/minhas-compras/<%= p.id %>/cancelar" method="post" data-confirmar="Cancelar esta proposta?">
+                  <button type="submit" class="link-botao perigo">Cancelar proposta</button>
+                </form>
+              <% } %>
+
+              <% if (p.status === 'aceita') { %>
+                <div class="caixa-sucesso">
+                  <strong>Negócio fechado!</strong> Pagamento simulado registrado. Contato do anunciante:
+                  <%= p.loja_email %><% if (p.loja_telefone) { %> · <%= p.loja_telefone %><% } %>
+                </div>
+
+                <% if (p.nota) { %>
+                  <p class="meta">Sua avaliação: <span class="estrelas"><%= h.estrelas(p.nota) %></span> <%= p.comentario_avaliacao || '' %></p>
+                <% } else { %>
+                  <form action="/minhas-compras/<%= p.id %>/avaliar" method="post" class="form-avaliacao">
+                    <span>Avalie o anunciante:</span>
+                    <div class="estrelas-input">
+                      <% for (let n = 5; n >= 1; n--) { %>
+                        <input type="radio" name="nota" value="<%= n %>" id="nota-<%= p.id %>-<%= n %>" required>
+                        <label for="nota-<%= p.id %>-<%= n %>" title="<%= n %> estrelas">★</label>
+                      <% } %>
+                    </div>
+                    <input type="text" name="comentario" maxlength="1000" placeholder="Como foi a negociação? (opcional)">
+                    <button type="submit" class="botao botao-pequeno">Enviar avaliação</button>
+                  </form>
+                <% } %>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="vazio">
+        <h3>Você ainda não fez propostas</h3>
+        <p>Encontre um veículo e clique em "Comprar" ou "Fazer proposta".</p>
+        <a href="/busca" class="botao">Buscar veículos</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

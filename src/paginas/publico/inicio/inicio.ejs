@@ -1,0 +1,97 @@
+<%- include('compartilhado/views/topo') %>
+
+<section class="hero">
+  <div class="container hero-conteudo">
+    <div class="hero-texto">
+      <span class="hero-etiqueta"><%= numeros.anuncios || 0 %> veículos à venda agora</span>
+      <h1>O carro ou a moto certa, <span class="destaque">com ficha completa</span>.</h1>
+      <p>Todo anúncio passa por aprovação. Veja quilometragem, laudo cautelar, histórico de donos e negocie direto com quem vende.</p>
+    </div>
+
+    <form action="/busca" method="get" class="hero-busca">
+      <div class="abas-tipo">
+        <label><input type="radio" name="tipo" value="" checked><span>Todos</span></label>
+        <label><input type="radio" name="tipo" value="carro"><span>Carros (<%= numeros.carros || 0 %>)</span></label>
+        <label><input type="radio" name="tipo" value="moto"><span>Motos (<%= numeros.motos || 0 %>)</span></label>
+      </div>
+      <input type="search" name="q" placeholder="Ex.: Corolla, Civic, CB 500...">
+      <div class="grade-2">
+        <input type="number" name="preco_max" placeholder="Preço até (R$)" min="0">
+        <input type="number" name="ano_min" placeholder="Ano a partir de" min="1950" max="2030">
+      </div>
+      <button type="submit" class="botao botao-destaque botao-largo">Buscar veículos</button>
+    </form>
+  </div>
+</section>
+
+<section class="container secao">
+  <div class="secao-cabecalho"><h2>Categorias</h2></div>
+  <div class="grade-categorias">
+    <% categorias.forEach((pai) => { %>
+      <div class="bloco-categoria">
+        <a href="/busca?tipo=<%= pai.tipo_veiculo %>" class="categoria-pai">
+          <span class="icone-tipo icone-<%= pai.tipo_veiculo %>"></span><%= pai.nome %>
+        </a>
+        <div class="lista-chips">
+          <% pai.filhas.forEach((f) => { %>
+            <a href="/busca?categoria=<%= f.id %>" class="chip"><%= f.nome %> <small><%= f.total %></small></a>
+          <% }) %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<section class="container secao">
+  <div class="secao-cabecalho">
+    <h2>Anúncios recentes</h2>
+    <a href="/busca">Ver todos →</a>
+  </div>
+  <% if (recentes.length) { %>
+    <div class="grade-cards">
+      <% recentes.forEach((anuncio) => { %><%- include('compartilhado/views/card', { anuncio }) %><% }) %>
+    </div>
+  <% } else { %>
+    <p class="vazio">Nenhum anúncio publicado ainda.</p>
+  <% } %>
+</section>
+
+<% if (laudados.length) { %>
+<section class="container secao">
+  <div class="secao-cabecalho">
+    <h2>Com laudo cautelar aprovado</h2>
+    <a href="/busca?laudo=1">Ver todos →</a>
+  </div>
+  <div class="grade-cards">
+    <% laudados.forEach((anuncio) => { %><%- include('compartilhado/views/card', { anuncio }) %><% }) %>
+  </div>
+</section>
+<% } %>
+
+<% if (marcas.length) { %>
+<section class="container secao">
+  <div class="secao-cabecalho"><h2>Buscar por marca</h2></div>
+  <div class="lista-chips">
+    <% marcas.forEach((m) => { %>
+      <a href="/busca?marca=<%= encodeURIComponent(m.marca) %>" class="chip chip-grande"><%= m.marca %> <small><%= m.total %></small></a>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<section class="container secao">
+  <div class="faixa-diferenciais">
+    <div><strong>Aprovação de anúncios</strong><p>Cada anúncio é revisado pela equipe antes de ir ao ar.</p></div>
+    <div><strong>Ficha técnica padrão</strong><p>Ano, km, câmbio, laudo e único dono em todos os anúncios.</p></div>
+    <div><strong>Proposta ou compra</strong><p>Negocie o valor ou garanta o veículo pelo preço anunciado.</p></div>
+    <div><strong>Reputação do vendedor</strong><p>Avaliações reais de quem já comprou.</p></div>
+  </div>
+  <% if (!usuario) { %>
+    <div class="chamada-anunciar">
+      <div><h3>Quer vender seu veículo?</h3><p>Crie uma conta de anunciante e publique em poucos minutos.</p></div>
+      <a href="/cadastro?perfil=anunciante" class="botao botao-destaque">Começar a anunciar</a>
+    </div>
+  <% } %>
+</section>
+
+<%- include('compartilhado/views/rodape') %>

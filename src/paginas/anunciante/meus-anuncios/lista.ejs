@@ -1,0 +1,72 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-conta') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina">
+      <h1>Meus anúncios</h1>
+      <a href="/meus-anuncios/novo" class="botao botao-destaque">+ Novo anúncio</a>
+    </div>
+
+    <nav class="abas">
+      <a href="/meus-anuncios" class="<%= !statusAtual ? 'ativa' : '' %>">Todos <small><%= total %></small></a>
+      <% Object.entries(config.STATUS_ANUNCIO).forEach(([chave, rotulo]) => { %>
+        <a href="/meus-anuncios?status=<%= chave %>" class="<%= statusAtual === chave ? 'ativa' : '' %>"><%= rotulo %> <small><%= porStatus[chave] || 0 %></small></a>
+      <% }) %>
+    </nav>
+
+    <% if (anuncios.length) { %>
+      <div class="lista-anuncios">
+        <% anuncios.forEach((a) => { %>
+          <article class="linha-anuncio painel" id="anuncio-<%= a.id %>">
+            <a href="/anuncio/<%= a.id %>" class="linha-foto">
+              <% if (a.capa) { %><img src="/uploads/<%= a.capa %>" alt=""><% } %>
+            </a>
+            <div class="linha-corpo">
+              <div class="negociacao-topo">
+                <a href="/anuncio/<%= a.id %>" class="negociacao-titulo"><%= a.titulo %></a>
+                <span class="etiqueta status-<%= a.status %>"><%= h.rotuloStatus(a.status) %></span>
+              </div>
+              <p class="meta"><%= a.ano_modelo %> · <%= h.km(a.quilometragem) %> · <strong><%= h.preco(a.preco) %></strong> · atualizado em <%= h.data(a.atualizado_em) %></p>
+              <% if (a.status === 'rejeitado' && a.motivo_rejeicao) { %>
+                <div class="caixa-erro pequeno"><strong>Motivo da rejeição:</strong> <%= a.motivo_rejeicao %>. Corrija e envie novamente.</div>
+              <% } %>
+              <% if (a.status === 'aguardando') { %>
+                <p class="meta">Em análise pela equipe. Você será notificado quando for aprovado.</p>
+              <% } %>
+              <ul class="linha-metricas">
+                <li><strong><%= a.visualizacoes %></strong> visualizações</li>
+                <li><strong><%= a.favoritado %></strong> favoritos</li>
+                <li class="<%= a.propostas_pendentes ? 'alerta-numero' : '' %>"><a href="/vendas"><strong><%= a.propostas_pendentes %></strong> propostas pendentes</a></li>
+                <li class="<%= a.perguntas_pendentes ? 'alerta-numero' : '' %>"><a href="/perguntas-recebidas"><strong><%= a.perguntas_pendentes %></strong> perguntas sem resposta</a></li>
+              </ul>
+            </div>
+            <div class="linha-acoes">
+              <% if (!['vendido', 'encerrado'].includes(a.status)) { %>
+                <a href="/meus-anuncios/<%= a.id %>/editar" class="botao botao-pequeno"><%= a.status === 'rejeitado' ? 'Corrigir' : 'Editar' %></a>
+              <% } %>
+              <% if (a.status === 'ativo') { %>
+                <form action="/meus-anuncios/<%= a.id %>/pausar" method="post"><button class="botao botao-pequeno botao-contorno">Pausar</button></form>
+              <% } %>
+              <% if (a.status === 'pausado') { %>
+                <form action="/meus-anuncios/<%= a.id %>/reativar" method="post"><button class="botao botao-pequeno botao-contorno">Reativar</button></form>
+              <% } %>
+              <% if (['aguardando', 'ativo', 'pausado', 'rejeitado'].includes(a.status)) { %>
+                <form action="/meus-anuncios/<%= a.id %>/encerrar" method="post" data-confirmar="Encerrar este anúncio? Essa ação não pode ser desfeita e as propostas pendentes serão recusadas.">
+                  <button class="link-botao perigo">Encerrar</button>
+                </form>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="vazio">
+        <h3><%= statusAtual ? 'Nenhum anúncio com este status' : 'Você ainda não tem anúncios' %></h3>
+        <p>Publique seu primeiro veículo em poucos minutos.</p>
+        <a href="/meus-anuncios/novo" class="botao botao-destaque">Criar anúncio</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

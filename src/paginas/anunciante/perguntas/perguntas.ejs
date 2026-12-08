@@ -1,0 +1,43 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-conta') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina"><h1>Perguntas recebidas</h1></div>
+
+    <nav class="abas">
+      <a href="/perguntas-recebidas" class="<%= filtro === 'pendentes' ? 'ativa' : '' %>">Sem resposta <small><%= pendentes %></small></a>
+      <a href="/perguntas-recebidas?filtro=respondidas" class="<%= filtro === 'respondidas' ? 'ativa' : '' %>">Respondidas</a>
+    </nav>
+
+    <% if (perguntas.length) { %>
+      <div class="lista-negociacoes">
+        <% perguntas.forEach((q) => { %>
+          <article class="negociacao painel">
+            <a href="/anuncio/<%= q.anuncio_id %>" class="negociacao-foto">
+              <% if (q.capa) { %><img src="/uploads/<%= q.capa %>" alt=""><% } %>
+            </a>
+            <div class="negociacao-corpo">
+              <a href="/anuncio/<%= q.anuncio_id %>" class="negociacao-titulo"><%= q.titulo %></a>
+              <p class="pergunta"><%= q.pergunta %></p>
+              <p class="meta"><%= q.autor.split(' ')[0] %> · <%= h.data(q.criado_em, true) %></p>
+              <% if (q.resposta) { %>
+                <p class="resposta"><strong>Sua resposta:</strong> <%= q.resposta %></p>
+              <% } else { %>
+                <form action="/perguntas-recebidas/<%= q.id %>/responder" method="post" class="form-pergunta">
+                  <textarea name="resposta" rows="2" required minlength="2" maxlength="1000" placeholder="Escreva sua resposta (ela ficará pública no anúncio)"></textarea>
+                  <button type="submit" class="botao botao-destaque">Responder</button>
+                </form>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="vazio">
+        <h3><%= filtro === 'pendentes' ? 'Nenhuma pergunta aguardando resposta' : 'Nenhuma pergunta respondida ainda' %></h3>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

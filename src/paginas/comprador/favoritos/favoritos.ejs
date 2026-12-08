@@ -1,0 +1,32 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-conta') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina">
+      <h1>Favoritos</h1>
+      <span class="texto-suave"><%= favoritos.length %> salvos</span>
+    </div>
+
+    <% if (favoritos.length) { %>
+      <div class="grade-cards grade-cards-3">
+        <% favoritos.forEach((anuncio) => { %>
+          <div class="card-com-acao">
+            <%- include('compartilhado/views/card', { anuncio }) %>
+            <form action="/anuncio/<%= anuncio.id %>/favorito" method="post">
+              <input type="hidden" name="voltar" value="favoritos">
+              <button type="submit" class="link-botao pequeno">Remover dos favoritos</button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="vazio">
+        <h3>Nenhum favorito ainda</h3>
+        <p>Toque em "Salvar nos favoritos" em um anúncio para acompanhá-lo aqui.</p>
+        <a href="/busca" class="botao">Buscar veículos</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

@@ -1,0 +1,11 @@
+node_modules/
+.env
+dados/*
+!dados/.gitkeep
+!dados/creditos-fotos.json
+uploads/*
+!uploads/.gitkeep
+!uploads/reais/
+.DS_Store
+Thumbs.db
+.vscode/

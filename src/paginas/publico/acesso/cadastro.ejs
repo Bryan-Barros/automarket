@@ -1,0 +1,64 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container acesso">
+  <div class="acesso-caixa acesso-larga">
+    <h1>Criar conta</h1>
+    <p class="texto-suave">Escolha como você quer usar o AutoMarket. Anunciantes também podem comprar.</p>
+
+    <% if (erro) { %><div class="alerta alerta-erro"><%= erro %></div><% } %>
+
+    <form action="/cadastro" method="post" class="formulario">
+      <div class="escolha-perfil">
+        <label class="opcao-perfil">
+          <input type="radio" name="perfil" value="comprador" <%= dados.perfil !== 'anunciante' ? 'checked' : '' %>>
+          <span><strong>Quero comprar</strong><small>Favoritar, perguntar e fazer propostas</small></span>
+        </label>
+        <label class="opcao-perfil">
+          <input type="radio" name="perfil" value="anunciante" <%= dados.perfil === 'anunciante' ? 'checked' : '' %>>
+          <span><strong>Quero vender</strong><small>Publicar carros e motos e receber propostas</small></span>
+        </label>
+      </div>
+
+      <div class="grade-2">
+        <label>Nome completo
+          <input type="text" name="nome" value="<%= dados.nome || '' %>" required minlength="3">
+        </label>
+        <label>E-mail
+          <input type="email" name="email" value="<%= dados.email || '' %>" required>
+        </label>
+        <label>Senha
+          <input type="password" name="senha" required minlength="8">
+          <small>Mínimo de 8 caracteres</small>
+        </label>
+        <label>Confirmar senha
+          <input type="password" name="confirmar" required minlength="8">
+        </label>
+        <label>Telefone / WhatsApp <span class="opcional">(opcional)</span>
+          <input type="tel" name="telefone" value="<%= dados.telefone || '' %>" placeholder="(00) 00000-0000">
+        </label>
+        <div class="grade-cidade">
+          <label>Cidade
+            <input type="text" name="cidade" value="<%= dados.cidade || '' %>" required>
+          </label>
+          <label>UF
+            <select name="uf" required>
+              <option value="">--</option>
+              <% ufs.forEach((uf) => { %><option <%= dados.uf === uf ? 'selected' : '' %>><%= uf %></option><% }) %>
+            </select>
+          </label>
+        </div>
+        <label class="so-anunciante">Nome da loja <span class="opcional">(opcional, para revendas)</span>
+          <input type="text" name="nome_loja" value="<%= dados.nome_loja || '' %>">
+        </label>
+      </div>
+
+      <label class="checkbox">
+        <input type="checkbox" name="aceite" value="1" required>
+        <span>Li e aceito os termos de uso. Meus dados (nome, e-mail, telefone e cidade) serão usados apenas para operar a plataforma e só serão compartilhados com a outra parte quando uma negociação for aceita.</span>
+      </label>
+
+      <button type="submit" class="botao botao-destaque botao-largo">Criar conta</button>
+    </form>
+    <p class="acesso-rodape">Já tem conta? <a href="/entrar">Entrar</a></p>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

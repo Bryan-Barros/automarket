@@ -1,0 +1,15 @@
+<aside class="menu-lateral">
+  <% if (usuario.perfil === 'anunciante') { %>
+    <span class="menu-titulo">Vendas</span>
+    <a href="/meus-anuncios" class="<%= caminho.startsWith('/meus-anuncios') ? 'ativo' : '' %>">Meus anúncios</a>
+    <a href="/vendas" class="<%= caminho.startsWith('/vendas') ? 'ativo' : '' %>">Propostas recebidas</a>
+    <a href="/perguntas-recebidas" class="<%= caminho.startsWith('/perguntas-recebidas') ? 'ativo' : '' %>">Perguntas recebidas</a>
+    <a href="/loja/<%= usuario.id %>">Minha loja</a>
+    <span class="menu-titulo">Compras</span>
+  <% } %>
+  <a href="/favoritos" class="<%= caminho.startsWith('/favoritos') ? 'ativo' : '' %>">Favoritos</a>
+  <a href="/minhas-compras" class="<%= caminho.startsWith('/minhas-compras') ? 'ativo' : '' %>">Compras e propostas</a>
+  <span class="menu-titulo">Conta</span>
+  <a href="/notificacoes" class="<%= caminho.startsWith('/notificacoes') ? 'ativo' : '' %>">Notificações</a>
+  <a href="/perfil" class="<%= caminho.startsWith('/perfil') ? 'ativo' : '' %>">Meu perfil</a>
+</aside>

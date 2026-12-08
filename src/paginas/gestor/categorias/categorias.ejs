@@ -1,0 +1,61 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-gestor') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina"><h1>Categorias</h1></div>
+
+    <div class="painel">
+      <h2>Nova categoria</h2>
+      <form action="/gestor/categorias" method="post" class="barra-filtros">
+        <input type="text" name="nome" required minlength="2" maxlength="40" placeholder="Nome (ex.: Minivan)">
+        <select name="pai_id">
+          <option value="">É uma categoria principal</option>
+          <% pais.forEach((p) => { %><option value="<%= p.id %>">Subcategoria de <%= p.nome %></option><% }) %>
+        </select>
+        <select name="tipo_veiculo">
+          <option value="carro">Carro</option>
+          <option value="moto">Moto</option>
+        </select>
+        <button type="submit" class="botao botao-destaque">Criar</button>
+      </form>
+      <p class="texto-suave pequeno">Subcategorias herdam o tipo de veículo da categoria principal. Categorias desativadas não aparecem nas buscas nem no formulário de anúncio; os anúncios existentes continuam no ar.</p>
+    </div>
+
+    <div class="grade-painel">
+      <% pais.forEach((pai) => { %>
+        <div class="painel">
+          <div class="categoria-cabecalho">
+            <h2><span class="icone-tipo icone-<%= pai.tipo_veiculo %>"></span><%= pai.nome %></h2>
+            <form action="/gestor/categorias/<%= pai.id %>/alternar" method="post">
+              <button type="submit" class="etiqueta <%= pai.ativa ? 'status-ativo' : 'status-encerrado' %> etiqueta-botao"><%= pai.ativa ? 'Ativa' : 'Inativa' %></button>
+            </form>
+          </div>
+          <table class="tabela">
+            <thead><tr><th>Subcategoria</th><th>Ativos</th><th>Total</th><th>Situação</th></tr></thead>
+            <tbody>
+              <% pai.filhas.forEach((c) => { %>
+                <tr class="<%= c.ativa ? '' : 'linha-inativa' %>">
+                  <td>
+                    <form action="/gestor/categorias/<%= c.id %>/editar" method="post" class="editar-inline">
+                      <input type="text" name="nome" value="<%= c.nome %>" required minlength="2" maxlength="40">
+                      <button type="submit" class="link-botao pequeno">Salvar</button>
+                    </form>
+                  </td>
+                  <td><%= c.ativos %></td>
+                  <td><%= c.anuncios %></td>
+                  <td>
+                    <form action="/gestor/categorias/<%= c.id %>/alternar" method="post">
+                      <button type="submit" class="etiqueta <%= c.ativa ? 'status-ativo' : 'status-encerrado' %> etiqueta-botao"><%= c.ativa ? 'Ativa' : 'Inativa' %></button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

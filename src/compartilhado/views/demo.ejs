@@ -1,0 +1,21 @@
+<% if (contasDemo.length) { %>
+  <% const rotulos = { gestor: 'Gestor', anunciante: 'Vendedor', comprador: 'Comprador' }; %>
+  <details class="demo">
+    <summary class="demo-botao"><%= usuario ? `Perfil: ${usuario.nome.split(' ')[0]}` : 'Perfil de demonstração' %></summary>
+    <div class="demo-painel">
+      <h3>Trocar de perfil</h3>
+      <p>Entre com uma conta de demonstração para apresentar o fluxo de cada perfil.</p>
+      <% contasDemo.forEach((c) => { %>
+        <form action="/demo/entrar/<%= c.id %>" method="post">
+          <button type="submit" class="demo-conta <%= usuario && usuario.id === c.id ? 'atual' : '' %>">
+            <span class="avatar"><%= c.nome.charAt(0) %></span>
+            <span><strong><%= c.nome_loja || c.nome %></strong><small><%= rotulos[c.perfil] %></small></span>
+          </button>
+        </form>
+      <% }) %>
+      <% if (usuario) { %>
+        <form action="/sair" method="post"><button type="submit" class="botao botao-contorno botao-largo botao-pequeno">Sair</button></form>
+      <% } %>
+    </div>
+  </details>
+<% } %>

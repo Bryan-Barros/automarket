@@ -1,0 +1,80 @@
+<%- include('compartilhado/views/topo') %>
+<section class="container com-menu">
+  <%- include('compartilhado/views/menu-gestor') %>
+
+  <div class="area-principal">
+    <div class="cabecalho-pagina">
+      <h1>Usuários</h1>
+      <span class="texto-suave"><%= usuarios.length %> encontrados</span>
+    </div>
+
+    <form action="/gestor/usuarios" method="get" class="barra-filtros">
+      <input type="search" name="q" value="<%= filtros.q %>" placeholder="Nome, e-mail ou loja">
+      <select name="perfil">
+        <option value="">Todos os perfis</option>
+        <option value="comprador" <%= filtros.perfil === 'comprador' ? 'selected' : '' %>>Compradores</option>
+        <option value="anunciante" <%= filtros.perfil === 'anunciante' ? 'selected' : '' %>>Anunciantes</option>
+        <option value="gestor" <%= filtros.perfil === 'gestor' ? 'selected' : '' %>>Gestores</option>
+      </select>
+      <select name="situacao">
+        <option value="">Qualquer situação</option>
+        <option value="ativos" <%= filtros.situacao === 'ativos' ? 'selected' : '' %>>Ativos</option>
+        <option value="bloqueados" <%= filtros.situacao === 'bloqueados' ? 'selected' : '' %>>Bloqueados</option>
+      </select>
+      <button type="submit" class="botao">Filtrar</button>
+    </form>
+
+    <div class="painel sem-padding">
+      <table class="tabela tabela-usuarios">
+        <thead>
+          <tr><th>Usuário</th><th>Perfil</th><th>Cidade</th><th>Atividade</th><th>Cadastro</th><th>Situação</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% usuarios.forEach((u) => { %>
+            <tr class="<%= u.bloqueado ? 'linha-bloqueada' : '' %>">
+              <td>
+                <strong><%= u.nome %></strong><% if (u.nome_loja) { %> <small class="texto-suave">· <%= u.nome_loja %></small><% } %><br>
+                <small class="texto-suave"><%= u.email %></small>
+              </td>
+              <td><span class="etiqueta etiqueta-perfil"><%= u.perfil %></span></td>
+              <td><%= u.cidade ? `${u.cidade}/${u.uf}` : '-' %></td>
+              <td class="pequeno">
+                <% if (u.perfil === 'anunciante') { %><%= u.anuncios %> anúncios · <%= u.vendas %> vendas<% if (u.nota) { %> · <%= u.nota %>★<% } %><br><% } %>
+                <% if (u.perfil !== 'gestor') { %><%= u.compras %> compras<% } %>
+                <% if (u.denuncias) { %><br><span class="texto-perigo"><%= u.denuncias %> denúncia(s)</span><% } %>
+              </td>
+              <td class="pequeno"><%= h.data(u.criado_em) %></td>
+              <td>
+                <% if (u.bloqueado) { %>
+                  <span class="etiqueta status-rejeitado">Bloqueado</span>
+                  <br><small class="texto-suave"><%= u.motivo_bloqueio %></small>
+                <% } else { %>
+                  <span class="etiqueta status-ativo">Ativo</span>
+                <% } %>
+              </td>
+              <td class="celula-acoes">
+                <% if (u.perfil === 'anunciante') { %><a href="/loja/<%= u.id %>" class="pequeno">Ver loja</a><% } %>
+                <% if (u.perfil !== 'gestor') { %>
+                  <% if (u.bloqueado) { %>
+                    <form action="/gestor/usuarios/<%= u.id %>/desbloquear" method="post" data-confirmar="Desbloquear <%= u.nome %>?">
+                      <button type="submit" class="botao botao-pequeno botao-contorno">Desbloquear</button>
+                    </form>
+                  <% } else { %>
+                    <details class="rejeitar">
+                      <summary class="botao botao-pequeno botao-perigo">Bloquear</summary>
+                      <form action="/gestor/usuarios/<%= u.id %>/bloquear" method="post" class="formulario">
+                        <input type="text" name="motivo" required minlength="5" maxlength="300" placeholder="Motivo do bloqueio">
+                        <button type="submit" class="botao botao-perigo botao-pequeno">Confirmar bloqueio</button>
+                      </form>
+                    </details>
+                  <% } %>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<%- include('compartilhado/views/rodape') %>

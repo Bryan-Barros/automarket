@@ -1,0 +1,252 @@
+<%- include('compartilhado/views/topo') %>
+<%
+  const ehCliente = usuario && usuario.perfil !== 'gestor';
+  const podeNegociar = ehCliente && !ehDono && anuncio.status === 'ativo';
+  const temPendente = minhaProposta && minhaProposta.status === 'pendente';
+  const loja = anuncio.nome_loja || anuncio.anunciante_nome;
+%>
+
+<section class="container pagina-anuncio">
+  <nav class="trilha">
+    <a href="/">Início</a> ›
+    <a href="/busca?tipo=<%= anuncio.tipo %>"><%= anuncio.tipo === 'moto' ? 'Motos' : 'Carros' %></a> ›
+    <a href="/busca?categoria=<%= anuncio.categoria_id %>"><%= anuncio.categoria_nome %></a> ›
+    <span><%= anuncio.marca %> <%= anuncio.modelo %></span>
+  </nav>
+
+  <% if (anuncio.status !== 'ativo') { %>
+    <div class="alerta alerta-<%= anuncio.status === 'rejeitado' ? 'erro' : 'aviso' %>">
+      Status do anúncio: <strong><%= h.rotuloStatus(anuncio.status) %></strong>
+      <% if (anuncio.status === 'rejeitado' && anuncio.motivo_rejeicao) { %> · Motivo: <%= anuncio.motivo_rejeicao %><% } %>
+    </div>
+  <% } %>
+
+  <div class="anuncio-grade">
+    <div class="anuncio-principal">
+      <div class="galeria">
+        <div class="galeria-principal">
+          <% if (fotos.length) { %>
+            <img src="/uploads/<%= fotos[0].arquivo %>" alt="<%= anuncio.titulo %>" id="foto-principal">
+            <% if (fotos.length > 1) { %><span class="galeria-contador"><span id="foto-atual">1</span>/<%= fotos.length %></span><% } %>
+          <% } else { %>
+            <div class="sem-foto">Sem fotos</div>
+          <% } %>
+        </div>
+        <% if (fotos.length > 1) { %>
+          <div class="galeria-miniaturas">
+            <% fotos.forEach((foto, i) => { %>
+              <button type="button" class="miniatura <%= i === 0 ? 'ativa' : '' %>" data-foto="/uploads/<%= foto.arquivo %>" data-indice="<%= i + 1 %>">
+                <img src="/uploads/<%= foto.arquivo %>" alt="Foto <%= i + 1 %>" loading="lazy">
+              </button>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <% const creditos = fotos.filter((f) => f.credito); %>
+      <% if (creditos.length) { %>
+        <p class="credito-foto">Foto: <% creditos.forEach((f) => { %><a href="<%= f.fonte %>" target="_blank" rel="noopener"><%= f.credito %></a><% }) %></p>
+      <% } %>
+
+      <div class="painel">
+        <h2>Ficha técnica</h2>
+        <dl class="ficha">
+          <div><dt>Marca</dt><dd><%= anuncio.marca %></dd></div>
+          <div><dt>Modelo</dt><dd><%= anuncio.modelo %></dd></div>
+          <% if (anuncio.versao) { %><div><dt>Versão</dt><dd><%= anuncio.versao %></dd></div><% } %>
+          <div><dt>Ano</dt><dd><%= anuncio.ano_fabricacao %>/<%= anuncio.ano_modelo %></dd></div>
+          <div><dt>Quilometragem</dt><dd><%= h.km(anuncio.quilometragem) %></dd></div>
+          <div><dt>Câmbio</dt><dd><%= anuncio.cambio %></dd></div>
+          <div><dt>Combustível</dt><dd><%= anuncio.combustivel %></dd></div>
+          <% if (anuncio.tipo === 'carro' && anuncio.portas) { %><div><dt>Portas</dt><dd><%= anuncio.portas %></dd></div><% } %>
+          <% if (anuncio.tipo === 'moto' && anuncio.cilindrada) { %><div><dt>Cilindrada</dt><dd><%= anuncio.cilindrada %> cc</dd></div><% } %>
+          <% if (anuncio.final_placa != null) { %><div><dt>Final da placa</dt><dd><%= anuncio.final_placa %></dd></div><% } %>
+          <div><dt>Localização</dt><dd><%= anuncio.cidade %> - <%= anuncio.uf %></dd></div>
+        </dl>
+        <ul class="selos-ficha">
+          <li class="<%= anuncio.laudo_cautelar ? 'sim' : 'nao' %>">Laudo cautelar aprovado</li>
+          <li class="<%= anuncio.unico_dono ? 'sim' : 'nao' %>">Único dono</li>
+          <li class="<%= anuncio.ipva_pago ? 'sim' : 'nao' %>">IPVA pago</li>
+          <li class="<%= anuncio.aceita_troca ? 'sim' : 'nao' %>">Aceita troca</li>
+        </ul>
+      </div>
+
+      <div class="painel">
+        <h2>Descrição</h2>
+        <p class="descricao"><%= anuncio.descricao %></p>
+      </div>
+
+      <div class="painel" id="perguntas">
+        <h2>Perguntas ao anunciante <small>(<%= perguntas.length %>)</small></h2>
+
+        <% if (podeNegociar) { %>
+          <form action="/anuncio/<%= anuncio.id %>/perguntas" method="post" class="form-pergunta">
+            <textarea name="pergunta" rows="2" placeholder="Escreva sua pergunta. Ex.: As revisões foram feitas na concessionária?" required minlength="5" maxlength="500"></textarea>
+            <button type="submit" class="botao">Perguntar</button>
+          </form>
+          <p class="texto-suave pequeno">As perguntas são públicas. Não compartilhe telefone ou e-mail aqui.</p>
+        <% } else if (!usuario && anuncio.status === 'ativo') { %>
+          <p class="texto-suave"><a href="/entrar?voltar=/anuncio/<%= anuncio.id %>">Entre na sua conta</a> para fazer uma pergunta.</p>
+        <% } %>
+
+        <% if (perguntas.length) { %>
+          <ul class="lista-perguntas">
+            <% perguntas.forEach((p) => { %>
+              <li>
+                <p class="pergunta"><%= p.pergunta %></p>
+                <p class="meta"><%= p.autor.split(' ')[0] %> · <%= h.data(p.criado_em) %></p>
+                <% if (p.resposta) { %>
+                  <p class="resposta"><strong><%= loja %>:</strong> <%= p.resposta %></p>
+                <% } else if (ehDono) { %>
+                  <a href="/perguntas-recebidas" class="pequeno">Responder →</a>
+                <% } else { %>
+                  <p class="meta">Aguardando resposta</p>
+                <% } %>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="texto-suave">Ninguém perguntou nada ainda.</p>
+        <% } %>
+      </div>
+    </div>
+
+    <aside class="anuncio-lateral">
+      <div class="painel caixa-compra" id="negociar">
+        <p class="meta"><%= anuncio.categoria_pai_nome ? anuncio.categoria_pai_nome + ' · ' : '' %><%= anuncio.categoria_nome %> · <%= anuncio.visualizacoes %> visualizações</p>
+        <h1><%= anuncio.titulo %></h1>
+        <p class="preco-grande"><%= h.preco(anuncio.preco) %></p>
+        <p class="meta"><%= anuncio.negociavel ? 'Aceita propostas' : 'Preço fixo' %><%= anuncio.aceita_troca ? ' · Aceita troca' : '' %></p>
+
+        <% if (ehDono) { %>
+          <div class="caixa-info">
+            Este é o seu anúncio.
+            <% if (propostasPendentes) { %><a href="/vendas"><%= propostasPendentes %> proposta(s) aguardando sua resposta</a><% } %>
+          </div>
+          <% if (!['vendido', 'encerrado'].includes(anuncio.status)) { %>
+            <a href="/meus-anuncios/<%= anuncio.id %>/editar" class="botao botao-largo">Editar anúncio</a>
+          <% } %>
+        <% } else if (usuario && usuario.perfil === 'gestor') { %>
+          <div class="caixa-info">Você está vendo como gestor.</div>
+          <% if (anuncio.status === 'aguardando') { %><a href="/gestor/aprovacoes" class="botao botao-largo">Ir para aprovações</a><% } %>
+        <% } else if (minhaProposta && minhaProposta.status === 'aceita') { %>
+          <div class="caixa-sucesso">
+            <strong>Negócio fechado por <%= h.preco(minhaProposta.valor) %>!</strong>
+            <p>Combine a entrega com o anunciante:</p>
+            <p><%= loja %><br><%= anuncio.anunciante_email %><% if (anuncio.anunciante_telefone) { %><br><%= anuncio.anunciante_telefone %><% } %></p>
+            <a href="/minhas-compras" class="pequeno">Avaliar o anunciante →</a>
+          </div>
+        <% } else if (temPendente) { %>
+          <div class="caixa-info">
+            Você enviou <%= minhaProposta.tipo === 'compra' ? 'um pedido de compra' : 'uma proposta' %> de <strong><%= h.preco(minhaProposta.valor) %></strong>. Aguardando resposta do anunciante.
+            <a href="/minhas-compras">Ver minhas propostas</a>
+          </div>
+        <% } else if (anuncio.status === 'ativo') { %>
+          <% if (minhaProposta && minhaProposta.status === 'recusada') { %>
+            <div class="caixa-aviso pequeno">Sua proposta de <%= h.preco(minhaProposta.valor) %> foi recusada. Você pode enviar outra.</div>
+          <% } %>
+          <% if (!usuario) { %>
+            <a href="/entrar?voltar=/anuncio/<%= anuncio.id %>" class="botao botao-destaque botao-largo">Entrar para comprar ou propor</a>
+          <% } else { %>
+            <form action="/anuncio/<%= anuncio.id %>/proposta" method="post" class="formulario form-negociar" data-preco="<%= anuncio.preco %>">
+              <div class="abas-tipo abas-pequenas">
+                <label><input type="radio" name="tipo" value="compra" checked><span>Comprar</span></label>
+                <% if (anuncio.negociavel) { %><label><input type="radio" name="tipo" value="proposta"><span>Fazer proposta</span></label><% } %>
+              </div>
+              <label class="campo-valor" hidden>Valor da proposta (R$)
+                <input type="number" name="valor" min="<%= Math.ceil(anuncio.preco * 0.5) %>" max="<%= anuncio.preco - 1 %>" step="1" placeholder="<%= Math.round(anuncio.preco * 0.93) %>">
+              </label>
+              <label>Forma de pagamento
+                <select name="forma_pagamento">
+                  <% Object.entries(formas).forEach(([chave, rotulo]) => { if (chave === 'troca' && !anuncio.aceita_troca) return; %>
+                    <option value="<%= chave %>"><%= rotulo %></option>
+                  <% }) %>
+                </select>
+              </label>
+              <label>Mensagem <span class="opcional">(opcional)</span>
+                <textarea name="mensagem" rows="2" maxlength="1000" placeholder="Ex.: Posso ver o carro no sábado?"></textarea>
+              </label>
+              <button type="submit" class="botao botao-destaque botao-largo" data-rotulo-compra="Comprar por <%= h.preco(anuncio.preco) %>" data-rotulo-proposta="Enviar proposta">Comprar por <%= h.preco(anuncio.preco) %></button>
+              <p class="texto-suave pequeno">O anunciante confirma a venda. Pagamento simulado, combinado direto entre as partes.</p>
+            </form>
+          <% } %>
+        <% } %>
+
+        <% if (ehCliente && !ehDono) { %>
+          <form action="/anuncio/<%= anuncio.id %>/favorito" method="post">
+            <button type="submit" class="botao botao-contorno botao-largo"><%= favorito ? '♥ Salvo nos favoritos' : '♡ Salvar nos favoritos' %></button>
+          </form>
+        <% } %>
+      </div>
+
+      <% if (anuncio.status === 'ativo') { %>
+        <div class="painel simulador" data-preco="<%= anuncio.preco %>">
+          <h3>Simular financiamento</h3>
+          <div class="grade-2">
+            <label>Entrada (%)
+              <input type="number" id="sim-entrada" value="30" min="0" max="90" step="5">
+            </label>
+            <label>Parcelas
+              <select id="sim-parcelas">
+                <option>12</option><option>24</option><option>36</option><option selected>48</option><option>60</option>
+              </select>
+            </label>
+          </div>
+          <label>Juros ao mês (%)
+            <input type="number" id="sim-juros" value="1.79" min="0" max="5" step="0.01">
+          </label>
+          <p class="sim-resultado">Entrada de <strong id="sim-valor-entrada">-</strong> e parcelas de <strong id="sim-parcela">-</strong></p>
+          <p class="texto-suave pequeno">Simulação aproximada pela tabela Price. Sujeita à análise de crédito.</p>
+        </div>
+      <% } %>
+
+      <div class="painel vendedor">
+        <h3>Anunciante</h3>
+        <a href="/loja/<%= anuncio.anunciante_id %>" class="vendedor-nome">
+          <span class="avatar avatar-grande"><%= loja.charAt(0).toUpperCase() %></span>
+          <span><strong><%= loja %></strong><small><%= anuncio.anunciante_cidade %> - <%= anuncio.anunciante_uf %></small></span>
+        </a>
+        <ul class="vendedor-dados">
+          <li><span class="estrelas"><%= h.estrelas(reputacao.media) %></span> <%= reputacao.media || '-' %> (<%= reputacao.total %> <%= reputacao.total === 1 ? 'avaliação' : 'avaliações' %>)</li>
+          <li><%= reputacao.vendas %> <%= reputacao.vendas === 1 ? 'venda concluída' : 'vendas concluídas' %></li>
+          <li>No AutoMarket desde <%= h.data(anuncio.anunciante_desde).slice(3) %></li>
+        </ul>
+        <a href="/loja/<%= anuncio.anunciante_id %>" class="botao botao-contorno botao-largo">Ver todos os anúncios</a>
+      </div>
+
+      <% if (ehCliente && !ehDono) { %>
+        <details class="denunciar">
+          <summary>Denunciar este anúncio</summary>
+          <form action="/anuncio/<%= anuncio.id %>/denuncia" method="post" class="formulario">
+            <select name="motivo" required>
+              <option value="">Escolha o motivo</option>
+              <% motivos.forEach((m) => { %><option><%= m %></option><% }) %>
+            </select>
+            <textarea name="descricao" rows="2" maxlength="1000" placeholder="Conte o que aconteceu (opcional)"></textarea>
+            <button type="submit" class="botao botao-perigo">Enviar denúncia</button>
+          </form>
+        </details>
+      <% } %>
+    </aside>
+  </div>
+
+  <% if (outros.length) { %>
+    <div class="secao">
+      <div class="secao-cabecalho"><h2>Mais de <%= loja %></h2><a href="/loja/<%= anuncio.anunciante_id %>">Ver loja →</a></div>
+      <div class="grade-cards">
+        <% outros.forEach((a) => { %><%- include('compartilhado/views/card', { anuncio: a }) %><% }) %>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (semelhantes.length) { %>
+    <div class="secao">
+      <div class="secao-cabecalho"><h2>Veículos semelhantes</h2></div>
+      <div class="grade-cards">
+        <% semelhantes.forEach((a) => { %><%- include('compartilhado/views/card', { anuncio: a }) %><% }) %>
+      </div>
+    </div>
+  <% } %>
+</section>
+
+<%- include('compartilhado/views/rodape') %>
