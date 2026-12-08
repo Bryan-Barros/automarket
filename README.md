@@ -4,28 +4,70 @@ Marketplace de compra e venda de carros e motos. Projeto final da disciplina, ro
 
 O escopo completo está em [ESCOPO.md](ESCOPO.md).
 
-## Requisitos
+## Como testar (passo a passo)
 
-- [Node.js](https://nodejs.org) **22.13 ou superior** (recomendado: versão LTS mais recente)
+Você não precisa de permissão nem de conta no GitHub. O site roda no seu próprio computador.
 
-## Como rodar
+### 1. Instale os programas (uma vez só)
+
+- [Node.js](https://nodejs.org), versão **LTS** (precisa ser 22.13 ou superior)
+- [Git](https://git-scm.com)
+
+Depois de instalar, reinicie o computador.
+
+### 2. Baixe e rode o projeto
+
+Abra um terminal (no Windows, o **Git Bash**, que vem junto com o Git) e rode um comando por vez:
 
 ```bash
+git clone https://github.com/Bryan-Barros/automarket.git
+cd automarket
 npm install
-npm run fotos
 npm run seed
 npm start
 ```
 
-Depois abra **http://localhost:3000** no navegador.
+| Comando | O que faz |
+|---|---|
+| `git clone ...` | Baixa o projeto, já com as fotos |
+| `cd automarket` | Entra na pasta do projeto |
+| `npm install` | Instala as bibliotecas (cerca de 1 minuto) |
+| `npm run seed` | Cria o banco com os 186 anúncios de exemplo |
+| `npm start` | Liga o site |
 
-- `npm run fotos` baixa uma foto real de cada um dos 110 modelos do catálogo (Wikipédia / Wikimedia Commons, só imagens de licença livre) para `uploads/reais` e guarda autor e licença em `dados/creditos-fotos.json`. Precisa de internet e leva alguns minutos. Se cair no meio, é só rodar de novo: ele continua de onde parou. Para baixar tudo de novo, use `npm run fotos -- --tudo`.
-- `npm run seed` cria o banco com **186 anúncios de exemplo** (121 carros e 65 motos de modelos reais, com preços aproximados), 11 anunciantes, 3 compradores, propostas, perguntas, avaliações e denúncias. Ele **apaga e recria** o banco toda vez que é executado. Modelos sem foto real usam uma imagem ilustrativa.
-- Os créditos das fotos aparecem em cada anúncio e na página **/creditos** (link no rodapé).
+### 3. Abra o site
+
+Acesse **http://localhost:3000** no navegador.
+
+Para entrar, use o botão amarelo **Perfil de demonstração**, no canto inferior direito. Ele entra direto como gestor, vendedor ou comprador, sem senha.
+
+Para desligar o site, clique no terminal e aperte **Ctrl + C**. Para ligar de novo depois, basta entrar na pasta e rodar `npm start`.
+
+### 4. Para pegar atualizações
+
+```bash
+git pull
+npm install
+npm run seed
+```
+
+O `npm run seed` apaga e recria o banco: os testes que você fez (propostas, anúncios novos) voltam ao início.
+
+### Problemas comuns
+
+- **"npm não é reconhecido" / "command not found":** o Node.js não foi instalado ou o computador não foi reiniciado depois da instalação.
+- **"Could not read package.json":** o terminal não está dentro da pasta `automarket`. Rode `cd automarket`.
+- **A porta 3000 já está em uso:** outro programa (ou outro terminal com o site) já está usando a porta. Feche o outro terminal ou rode `PORTA=3001 npm start` e acesse `http://localhost:3001`.
+
+## Sobre os dados
+
+- O banco tem **186 anúncios de exemplo** (121 carros e 65 motos de modelos reais, com preços aproximados), 11 anunciantes, 3 compradores, propostas, perguntas, avaliações e denúncias.
+- As fotos reais vêm do Wikimedia Commons (só imagens de licença livre) e já estão na pasta `uploads/reais`. Os créditos aparecem em cada anúncio e na página **/creditos** (link no rodapé).
+- Para baixar as fotos de novo (só quem desenvolve): `npm run fotos`. Ele precisa de internet, salva os créditos em `dados/creditos-fotos.json` e continua de onde parou se for interrompido. Para refazer todas, use `npm run fotos -- --tudo`.
 
 ### Senha das contas de teste
 
-Por padrão o seed gera uma senha aleatória e mostra no terminal. Para usar sempre a mesma:
+Só é necessária para entrar pela tela "Entrar" (sem usar o botão de demonstração). Por padrão o seed gera uma senha aleatória e mostra no terminal. Para usar sempre a mesma:
 
 1. Copie o arquivo `.env.example` e renomeie a cópia para `.env`
 2. Troque o valor de `SENHA_SEED` pela senha que quiser
